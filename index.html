@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Aparatchi Live TV — لانچر PWA</title>
+  <meta name="description" content="لانچر مستقیم PWA برای باز کردن صفحه اصلی تلویزیون آنلاین آپاراتچی روی گوشی Poco C71 بدون محدودیت iframe" />
+  <meta name="theme-color" content="#0B1120" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Aparatchi TV" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='42' fill='%230B1120'/%3E%3Crect x='26' y='44' width='140' height='92' rx='18' fill='none' stroke='%2338BDF8' stroke-width='12'/%3E%3Cpolygon points='84,70 124,90 84,110' fill='%23F8FAFC'/%3E%3Crect x='64' y='150' width='64' height='10' rx='5' fill='%2338BDF8'/%3E%3C/svg%3E" />
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='42' fill='%230B1120'/%3E%3Crect x='26' y='44' width='140' height='92' rx='18' fill='none' stroke='%2338BDF8' stroke-width='12'/%3E%3Cpolygon points='84,70 124,90 84,110' fill='%23F8FAFC'/%3E%3Crect x='64' y='150' width='64' height='10' rx='5' fill='%2338BDF8'/%3E%3C/svg%3E" />
+
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+
+  <style>
+    * {
+      -webkit-tap-highlight-color: transparent;
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: radial-gradient(circle at top, #13203b 0%, #0B1120 65%);
+      color: #F8FAFC;
+      font-family: 'Vazirmatn', 'IRANSans', 'Segoe UI', Tahoma, system-ui, -apple-system, sans-serif;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    .live-dot {
+      animation: pulseLive 1.8s infinite;
+    }
+
+    @keyframes pulseLive {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(0.85); }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex items-center justify-center p-4">
+
+  <main class="w-full max-w-md rounded-3xl bg-[#131C31]/95 border border-slate-700/80 shadow-2xl overflow-hidden">
+    <!-- Hero Header -->
+    <div class="p-6 pb-5 text-center border-b border-slate-800/80 space-y-3">
+      <div class="w-16 h-16 mx-auto rounded-2xl bg-sky-500/15 border border-sky-400/35 flex items-center justify-center shadow-lg shadow-sky-500/10">
+        <svg class="w-9 h-9 text-sky-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="2" y="5" width="20" height="13" rx="2.5"></rect>
+          <polygon points="10 9 15 11.5 10 14 10 9" fill="currentColor" stroke="none"></polygon>
+          <line x1="8" y1="21" x2="16" y2="21"></line>
+        </svg>
+      </div>
+      <div>
+        <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-rose-500/15 border border-rose-500/30 text-[11px] text-rose-300 font-semibold mb-2">
+          <span class="w-2 h-2 rounded-full bg-rose-500 live-dot"></span>
+          <span>اتصال مستقیم بدون محدودیت iframe</span>
+        </div>
+        <h1 class="text-xl font-bold text-slate-50">Aparatchi Live TV</h1>
+        <p class="text-xs text-slate-400 mt-1" dir="ltr">aparatchii.com/chanells/iran-live-tv/</p>
+      </div>
+    </div>
+
+    <!-- Main Actions -->
+    <div class="p-5 space-y-3.5">
+      <!-- Auto-redirect countdown banner (shown only when auto-launch is enabled) -->
+      <div id="redirectBanner" class="hidden rounded-2xl bg-sky-500/15 border border-sky-400/40 p-3.5 flex items-center justify-between gap-2">
+        <p class="text-xs text-sky-200 font-medium">
+          انتقال خودکار به آپاراتچی تا <strong id="countdownNum" class="text-white">2</strong> ثانیه دیگر...
+        </p>
+        <button id="cancelRedirectBtn" type="button" class="px-3 py-1.5 rounded-xl bg-slate-900/80 text-xs text-slate-200 hover:text-white font-semibold">
+          توقف
+        </button>
+      </div>
+
+      <!-- Primary Direct Launch Button -->
+      <a id="launchMainBtn" href="https://www.aparatchii.com/chanells/iran-live-tv/" class="w-full py-3.5 px-5 rounded-2xl bg-sky-500 hover:bg-sky-400 active:scale-[0.99] text-slate-950 text-sm sm:text-base font-bold flex items-center justify-center gap-2 shadow-lg shadow-sky-500/25 transition">
+        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <polygon points="6 4 20 12 6 20 6 4"></polygon>
+        </svg>
+        <span>ورود مستقیم به تمام شبکه‌های آپاراتچی</span>
+      </a>
+
+      <!-- Secondary Actions Row -->
+      <div class="grid grid-cols-2 gap-2.5">
+        <button id="installPwaBtn" type="button" class="py-2.5 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-100 text-xs font-semibold flex items-center justify-center gap-1.5 transition">
+          <svg class="w-4 h-4 text-sky-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+            <polyline points="7 10 12 15 17 10"></polyline>
+            <line x1="12" y1="15" x2="12" y2="3"></line>
+          </svg>
+          <span>نصب روی گوشی</span>
+        </button>
+
+        <a id="openNewTabBtn" href="https://www.aparatchii.com/chanells/iran-live-tv/" target="_blank" rel="noopener noreferrer" class="py-2.5 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-100 text-xs font-semibold flex items-center justify-center gap-1.5 transition">
+          <svg class="w-4 h-4 text-emerald-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path>
+            <polyline points="15 3 21 3 21 9"></polyline>
+            <line x1="10" y1="14" x2="21" y2="3"></line>
+          </svg>
+          <span>باز کردن در تب جدید</span>
+        </a>
+      </div>
+
+      <!-- Auto-launch Toggle -->
+      <div class="rounded-2xl bg-[#0B1120]/80 border border-slate-800 p-3.5 flex items-center justify-between gap-3">
+        <div class="space-y-0.5">
+          <p class="text-xs font-bold text-slate-100">ورود خودکار هنگام باز کردن آیکون</p>
+          <p class="text-[11px] text-slate-400">بعد از نصب PWA فعال کنید تا مستقیم وارد سایت شود</p>
+        </div>
+        <button id="autoLaunchToggle" type="button" role="switch" aria-checked="false" aria-label="فعال‌سازی ورود خودکار" class="relative w-12 h-7 rounded-full bg-slate-700 transition-colors shrink-0">
+          <span id="autoLaunchKnob" class="absolute top-1 right-1 w-5 h-5 rounded-full bg-white shadow transition-transform"></span>
+        </button>
+      </div>
+
+      <!-- Technical Note for Poco C71 -->
+      <div class="rounded-2xl bg-amber-500/10 border border-amber-400/25 p-3.5 text-[11px] sm:text-xs text-amber-100/90 leading-relaxed space-y-1">
+        <p class="font-bold text-amber-300">نکته مهم برای Poco C71:</p>
+        <p>
+          چون سایت آپاراتچی اجازه نمایش داخل کادر (iframe) را نمی‌دهد، این صفحه شما را مستقیماً به آدرس اصلی هدایت می‌کند تا همه شبکه‌ها بدون خطا پخش شوند.
+        </p>
+      </div>
+    </div>
+  </main>
+
+  <!-- Install Guide Modal -->
+  <div id="pwaModal" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-md rounded-2xl bg-[#131C31] border border-slate-700 shadow-2xl overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-800 flex items-center justify-between">
+        <h2 class="text-sm sm:text-base font-bold text-slate-50">نصب PWA روی گوشی Poco C71</h2>
+        <button id="closePwaModalBtn" type="button" aria-label="بستن" class="w-8 h-8 rounded-lg bg-slate-800 text-slate-300 hover:text-white flex items-center justify-center">✕</button>
+      </div>
+      <div class="p-5 space-y-3 text-xs sm:text-sm text-slate-200 leading-relaxed">
+        <ol class="list-decimal pr-5 space-y-2">
+          <li>پس از قرار دادن این فایل به نام <code>index.html</code> روی <strong>GitHub Pages</strong>، لینک آن را در <strong>Google Chrome</strong> گوشی باز کنید.</li>
+          <li>منوی سه‌نقطه (⋮) بالای کروم را بزنید و گزینه <strong>«نصب برنامه / افزودن به صفحه اصلی»</strong> را انتخاب کنید.</li>
+          <li>پس از اضافه شدن آیکون به صفحه اصلی، گزینه <strong>«ورود خودکار هنگام باز کردن آیکون»</strong> را روشن کنید تا هر بار مستقیم وارد سایت آپاراتچی شوید.</li>
+        </ol>
+      </div>
+      <div class="px-5 py-3 bg-[#0B1120]/70 border-t border-slate-800 flex justify-end">
+        <button id="pwaModalOkBtn" type="button" class="px-5 py-2 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 text-xs font-bold">باشه</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-xl bg-slate-900 border border-sky-400/40 text-xs text-slate-100 shadow-xl"></div>
+
+  <script>
+    (function () {
+      const TARGET_URL = "https://www.aparatchii.com/chanells/iran-live-tv/";
+      const AUTO_KEY = "aparatchi_direct_autolaunch_v1";
+
+      const el = {
+        redirectBanner: document.getElementById("redirectBanner"),
+        countdownNum: document.getElementById("countdownNum"),
+        cancelRedirectBtn: document.getElementById("cancelRedirectBtn"),
+        installPwaBtn: document.getElementById("installPwaBtn"),
+        autoLaunchToggle: document.getElementById("autoLaunchToggle"),
+        autoLaunchKnob: document.getElementById("autoLaunchKnob"),
+        pwaModal: document.getElementById("pwaModal"),
+        closePwaModalBtn: document.getElementById("closePwaModalBtn"),
+        pwaModalOkBtn: document.getElementById("pwaModalOkBtn"),
+        toast: document.getElementById("toast")
+      };
+
+      let deferredPrompt = null;
+      let redirectTimer = null;
+      let toastTimer = null;
+
+      function showToast(msg) {
+        el.toast.textContent = msg;
+        el.toast.classList.remove("hidden");
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => el.toast.classList.add("hidden"), 2500);
+      }
+
+      function readAutoLaunch() {
+        try {
+          return localStorage.getItem(AUTO_KEY) === "1";
+        } catch (_) {
+          return false;
+        }
+      }
+
+      function writeAutoLaunch(enabled) {
+        try {
+          localStorage.setItem(AUTO_KEY, enabled ? "1" : "0");
+        } catch (_) {}
+      }
+
+      function renderToggle(enabled) {
+        el.autoLaunchToggle.setAttribute("aria-checked", enabled ? "true" : "false");
+        el.autoLaunchToggle.classList.toggle("bg-sky-500", enabled);
+        el.autoLaunchToggle.classList.toggle("bg-slate-700", !enabled);
+        el.autoLaunchKnob.style.transform = enabled ? "translateX(-20px)" : "translateX(0px)";
+      }
+
+      function cancelAutoRedirect() {
+        if (redirectTimer) {
+          clearInterval(redirectTimer);
+          redirectTimer = null;
+        }
+        el.redirectBanner.classList.add("hidden");
+      }
+
+      function startAutoRedirect() {
+        let secs = 2;
+        el.countdownNum.textContent = String(secs);
+        el.redirectBanner.classList.remove("hidden");
+        redirectTimer = setInterval(() => {
+          secs -= 1;
+          if (secs <= 0) {
+            cancelAutoRedirect();
+            window.location.href = TARGET_URL;
+          } else {
+            el.countdownNum.textContent = String(secs);
+          }
+        }, 1000);
+      }
+
+      function setupManifest() {
+        try {
+          const svgIcon =
+            "data:image/svg+xml," +
+            encodeURIComponent(
+              "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'><rect width='512' height='512' rx='108' fill='#0B1120'/><rect x='70' y='118' width='372' height='244' rx='42' fill='none' stroke='#38BDF8' stroke-width='30'/><polygon points='224,186 330,240 224,294' fill='#F8FAFC'/><rect x='172' y='400' width='168' height='26' rx='13' fill='#38BDF8'/></svg>"
+            );
+          const manifest = {
+            name: "Aparatchi Live TV",
+            short_name: "Aparatchi TV",
+            start_url: ".",
+            display: "standalone",
+            background_color: "#0B1120",
+            theme_color: "#0B1120",
+            dir: "rtl",
+            lang: "fa",
+            icons: [
+              { src: svgIcon, sizes: "192x192", type: "image/svg+xml", purpose: "any maskable" },
+              { src: svgIcon, sizes: "512x512", type: "image/svg+xml", purpose: "any maskable" }
+            ]
+          };
+          const blob = new Blob([JSON.stringify(manifest)], { type: "application/manifest+json" });
+          const link = document.createElement("link");
+          link.rel = "manifest";
+          link.href = URL.createObjectURL(blob);
+          document.head.appendChild(link);
+        } catch (_) {}
+
+        window.addEventListener("beforeinstallprompt", (e) => {
+          e.preventDefault();
+          deferredPrompt = e;
+        });
+
+        window.addEventListener("appinstalled", () => {
+          deferredPrompt = null;
+          showToast("آیکون Aparatchi TV به صفحه اصلی اضافه شد");
+        });
+      }
+
+      el.autoLaunchToggle.addEventListener("click", () => {
+        const next = !readAutoLaunch();
+        writeAutoLaunch(next);
+        renderToggle(next);
+        if (!next) {
+          cancelAutoRedirect();
+          showToast("ورود خودکار غیرفعال شد");
+        } else {
+          showToast("دفعه بعد با باز کردن آیکون، مستقیم وارد سایت می‌شوید");
+        }
+      });
+
+      el.cancelRedirectBtn.addEventListener("click", () => {
+        cancelAutoRedirect();
+        showToast("انتقال خودکار متوقف شد");
+      });
+
+      el.installPwaBtn.addEventListener("click", async () => {
+        cancelAutoRedirect();
+        if (deferredPrompt) {
+          try {
+            deferredPrompt.prompt();
+            await deferredPrompt.userChoice;
+            deferredPrompt = null;
+            return;
+          } catch (_) {}
+        }
+        el.pwaModal.classList.remove("hidden");
+      });
+
+      el.closePwaModalBtn.addEventListener("click", () => el.pwaModal.classList.add("hidden"));
+      el.pwaModalOkBtn.addEventListener("click", () => el.pwaModal.classList.add("hidden"));
+
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") el.pwaModal.classList.add("hidden");
+      });
+
+      // Init
+      setupManifest();
+      const autoOn = readAutoLaunch();
+      renderToggle(autoOn);
+      if (autoOn) {
+        startAutoRedirect();
+      }
+    })();
+  </script>
+</body>
+</html>
